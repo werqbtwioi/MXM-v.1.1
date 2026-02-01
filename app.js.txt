@@ -1,0 +1,68 @@
+// Подключаемся к серверу Socket.io
+const socket = io('http://localhost:3000');
+
+// Когда подключаемся к серверу
+socket.on('connect', () => {
+    console.log('✅ Подключились к серверу! Socket ID:', socket.id);
+    addMessage('✅ Подключились к серверу!');
+});
+
+// Когда отключаемся от сервера
+socket.on('disconnect', () => {
+    console.log('❌ Отключились от сервера');
+    addMessage('❌ Отключились от сервера');
+});
+
+// Получаем приветственное сообщение от сервера
+socket.on('welcome', (data) => {
+    console.log('Сервер говорит:', data.message);
+    addMessage(`Сервер: ${data.message}`);
+});
+
+// Получаем новые сообщения от сервера
+socket.on('new-message', (data) => {
+    console.log('📨 Новое сообщение:', data);
+    addMessage(`${data.sender}: ${data.text}`);
+});
+
+// Тестовая функция: отправка сообщения
+function sendTestMessage() {
+    console.log('Отправляю тестовое сообщение...');
+    socket.emit('send-message', {
+        text: 'Привет, MXM! Это тестовое сообщение'
+    });
+    addMessage('Вы: Привет, MXM! Это тестовое сообщение');
+}
+
+// Функция для отправки своего сообщения
+function sendCustomMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    if (message) {
+        console.log('Отправляю сообщение:', message);
+        socket.emit('send-message', {
+            text: message
+        });
+        addMessage(`Вы: ${message}`);
+        input.value = ''; // Очищаем поле ввода
+    }
+}
+
+// Функция для отображения сообщений на странице
+function addMessage(text) {
+    const messagesDiv = document.getElementById('messages');
+    const messageElement = document.createElement('p');
+    messageElement.textContent = text;
+    messagesDiv.appendChild(messageElement);
+    
+    // Прокручиваем вниз
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Отправка сообщения по нажатию Enter
+document.getElementById('messageInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendCustomMessage();
+    }
+});

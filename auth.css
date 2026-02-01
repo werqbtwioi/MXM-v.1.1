@@ -1,0 +1,327 @@
+/* auth.css - СТИЛИ АВТОРИЗАЦИИ */
+
+.auth-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.auth-content {
+    background: white;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.dark-theme .auth-content {
+    background: #1e1e1e;
+}
+
+.auth-header {
+    padding: 32px 32px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-header h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+    font-weight: 800;
+}
+
+.auth-header p {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.auth-tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e4e6eb;
+}
+
+.dark-theme .auth-tabs {
+    background: #2d2d2d;
+    border-color: #333;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 18px 0;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1c1e21;
+    cursor: pointer;
+    text-align: center;
+}
+
+.dark-theme .auth-tab {
+    color: #ffffff;
+}
+
+.auth-tab.active {
+    color: #667eea;
+    border-bottom-color: #667eea;
+}
+
+.auth-body {
+    padding: 32px;
+}
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #1c1e21;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.dark-theme .form-group label {
+    color: #ffffff;
+}
+
+.phone-input {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    height: 56px;
+}
+
+.phone-input select {
+    width: 140px;
+    padding: 0 16px;
+    border: 2px solid #e4e6eb;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    appearance: none;
+    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 16px center;
+    background-size: 16px;
+    padding-right: 45px;
+}
+
+.dark-theme .phone-input select {
+    background: #2d2d2d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 16px center;
+    border-color: #444;
+    color: white;
+}
+
+.phone-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 16px;
+    border: 2px solid #e4e6eb;
+    border-radius: 14px;
+    font-size: 15px;
+    outline: none;
+}
+
+.dark-theme .phone-input input {
+    background: #2d2d2d;
+    border-color: #444;
+    color: white;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 16px 18px;
+    border: 2px solid #e4e6eb;
+    border-radius: 14px;
+    font-size: 16px;
+    background: white;
+    color: #333;
+    transition: all 0.3s;
+}
+
+.dark-theme .form-group input {
+    background: #2d2d2d;
+    border-color: #444;
+    color: white;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-size: 12px;
+}
+
+.dark-theme .form-group small {
+    color: #aaa;
+}
+
+.code-inputs {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.code-input {
+    width: 60px;
+    height: 60px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    border: 2px solid #e4e6eb;
+    border-radius: 12px;
+    background: white;
+    color: #333;
+    transition: all 0.3s;
+}
+
+.dark-theme .code-input {
+    border-color: #444;
+    background: #2d2d2d;
+    color: white;
+}
+
+.code-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    transform: scale(1.05);
+}
+
+.modal-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 18px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.modal-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+}
+
+.auth-switch-link {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 15px;
+    color: #666;
+    padding-top: 20px;
+    border-top: 1px solid #e4e6eb;
+}
+
+.dark-theme .auth-switch-link {
+    color: #aaa;
+    border-color: #444;
+}
+
+.auth-switch-link a {
+    color: #667eea;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.auth-switch-link a:hover {
+    color: #764ba2;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+/* Анимации */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.auth-modal {
+    animation: fadeIn 0.3s ease;
+}
+
+.auth-content {
+    animation: slideUp 0.4s ease;
+}
+
+/* Адаптивность */
+@media (max-width: 480px) {
+    .auth-modal {
+        padding: 10px;
+    }
+    
+    .auth-content {
+        max-width: 100%;
+        border-radius: 20px;
+    }
+    
+    .auth-header,
+    .auth-body {
+        padding: 24px;
+    }
+    
+    .phone-input {
+        flex-direction: column;
+        height: auto;
+        gap: 10px;
+    }
+    
+    .phone-input select,
+    .phone-input input {
+        width: 100%;
+        height: 50px;
+    }
+    
+    .code-input {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+}

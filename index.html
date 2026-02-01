@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MXM Messenger</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+    <!-- Модалка авторизации -->
+    <div id="authModal" class="auth-modal" style="display: flex;">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2>🔷 MXM MESSENGER</h2>
+                <p>Инновационный мессенджер с контекстами</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Вход</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Форма входа -->
+                <div id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <div class="phone-input">
+                            <select id="loginCountry">
+                                <option value="+7">🇷🇺 +7 (RU)</option>
+                                <option value="+375">🇧🇾 +375 (BY)</option>
+                                <option value="+380">🇺🇦 +380 (UA)</option>
+                            </select>
+                            <input type="tel" id="loginPhone" placeholder="900 123-45-67" 
+                                   oninput="formatPhoneInput(this)">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" placeholder="Введите пароль">
+                    </div>
+                    <button type="button" class="modal-btn" onclick="login()">Войти</button>
+                    <div class="auth-switch-link">
+                        <span>Нет аккаунта? </span>
+                        <a onclick="switchAuthTab('register')">Зарегистрироваться</a>
+                    </div>
+                </div>
+                
+                <!-- Форма регистрации -->
+                <div id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label>Ваше имя</label>
+                        <input type="text" id="registerUsername" placeholder="Как вас называть?">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <div class="phone-input">
+                            <select id="registerCountry">
+                                <option value="+7">🇷🇺 +7 (RU)</option>
+                                <option value="+375">🇧🇾 +375 (BY)</option>
+                                <option value="+380">🇺🇦 +380 (UA)</option>
+                            </select>
+                            <input type="tel" id="registerPhone" placeholder="900 123-45-67" 
+                                   oninput="formatPhoneInput(this)">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ID пользователя</label>
+                        <input type="text" id="registerUserID" placeholder="@username">
+                        <small>Можно изменить раз в 7 дней</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="registerPassword" placeholder="Минимум 6 символов">
+                    </div>
+                    <button type="button" class="modal-btn" onclick="register()">Зарегистрироваться</button>
+                    <div class="auth-switch-link">
+                        <span>Уже есть аккаунт? </span>
+                        <a onclick="switchAuthTab('login')">Войти</a>
+                    </div>
+                </div>
+                
+                <!-- Форма подтверждения -->
+                <div id="verifyForm" class="auth-form">
+                    <div class="form-group">
+                        <label>Код подтверждения</label>
+                        <div class="code-inputs">
+                            <input type="text" class="code-input" maxlength="1" oninput="moveToNextInput(this, 1)">
+                            <input type="text" class="code-input" maxlength="1" oninput="moveToNextInput(this, 2)">
+                            <input type="text" class="code-input" maxlength="1" oninput="moveToNextInput(this, 3)">
+                            <input type="text" class="code-input" maxlength="1" oninput="moveToNextInput(this, 4)">
+                        </div>
+                        <small>Введите 4 цифры отправленные на ваш телефон</small>
+                    </div>
+                    <button type="button" class="modal-btn" onclick="verifyCode()">Подтвердить</button>
+                    <div class="auth-switch-link">
+                        <a onclick="resendCode()">Отправить код повторно</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Основной интерфейс приложения -->
+    <div class="app-container" style="display: none;">
+        <!-- Левый сайдбар -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🔷</h1>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="#" class="nav-item active" onclick="switchTab('chats')">
+                    <div class="nav-icon">💬</div>
+                    <div class="nav-text">Чаты</div>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('profile')">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-text">Профиль</div>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('search')">
+                    <div class="nav-icon">🔍</div>
+                    <div class="nav-text">Поиск</div>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('notifications')">
+                    <div class="nav-icon">🔔</div>
+                    <div class="nav-text">Уведомления</div>
+                    <span class="unread-badge" id="notifBadge">0</span>
+                </a>
+            </div>
+            
+            <!-- Профиль в сайдбаре -->
+            <div class="user-profile-sidebar" onclick="switchTab('profile')">
+                <img id="userAvatarSidebar" class="user-avatar-sidebar" src="" alt="Аватар">
+                <div class="user-info-sidebar">
+                    <h3 id="userNameSidebar">...</h3>
+                    <p id="userStatusSidebar">● онлайн</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Основной контент -->
+        <div class="main-content">
+            <!-- Верхняя панель -->
+            <div class="top-bar">
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Поиск людей, контекстов...">
+                </div>
+                <div class="top-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">
+                        🌙
+                    </button>
+                    <button class="top-action-btn" onclick="showVoiceStatusModal()" title="Голосовой статус">
+                        🎤
+                    </button>
+                    <button class="top-action-btn" onclick="showNewContextModal()" title="Новый контекст">
+                        ➕
+                    </button>
+                    <button class="top-action-btn" onclick="logout()" title="Выйти">
+                        👋
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Контейнер вкладок -->
+            <div class="tab-container">
+                <!-- Вкладка Чаты -->
+                <div class="tab-content active" id="chatsTab">
+                    <div class="chats-content">
+                        <!-- Список чатов -->
+                        <div class="chats-list-container">
+                            <div class="chats-header">
+                                <h2>Контексты</h2>
+                                <button class="new-chat-btn" onclick="showNewContextModal()">
+                                    ➕ Создать контекст
+                                </button>
+                            </div>
+                            <div class="chats-scroll" id="chatsList">
+                                <!-- Список контекстов будет здесь -->
+                                <div style="text-align: center; padding: 40px 20px; color: #999;">
+                                    <div style="font-size: 48px; margin-bottom: 10px;">💬</div>
+                                    <h3 style="margin-bottom: 10px; color: #666;">Нет контекстов</h3>
+                                    <p>Создайте свой первый контекст!</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Окно чата -->
+                        <div class="chat-window-container" id="chatWindow">
+                            <div class="chat-header">
+                                <button class="close-chat-btn" onclick="closeChatWindow()">←</button>
+                                <div class="chat-info-header">
+                                    <div>
+                                        <div class="chat-title" id="chatTitle">Выберите чат</div>
+                                        <div class="chat-status" id="chatStatus">Начните общение</div>
+                                    </div>
+                                </div>
+                                <div class="chat-actions">
+                                    <button class="chat-action-btn" onclick="showVoiceStatusModal()" title="Голосовой статус">
+                                        🎤
+                                    </button>
+                                    <button class="chat-action-btn" onclick="showChatSettings()" title="Настройки чата">
+                                        ⚙️
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Сообщения -->
+                            <div class="messages-container" id="messagesContainer">
+                                <div style="text-align: center; padding: 40px 20px; color: #999;">
+                                    <div style="font-size: 48px; margin-bottom: 10px;">💬</div>
+                                    <h3 style="margin-bottom: 10px; color: #666;">Добро пожаловать в MXM!</h3>
+                                    <p>Выберите чат слева или создайте новый</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Панель ввода -->
+                            <div class="input-container">
+                                <div class="attachment-preview" id="attachmentPreview" style="display: none;">
+                                    <!-- Превью прикрепленных файлов -->
+                                </div>
+                                
+                                <div class="input-row">
+                                    <div class="input-attachments">
+                                        <div class="attachment-btn" onclick="toggleAttachmentOptions(this)" title="Прикрепить файл">
+                                            📎
+                                            <div class="attachment-options">
+                                                <button class="attachment-option" onclick="attachFile('photo')">
+                                                    📷 Фото
+                                                </button>
+                                                <button class="attachment-option" onclick="attachFile('video')">
+                                                    🎥 Видео
+                                                </button>
+                                                <button class="attachment-option" onclick="attachFile('audio')">
+                                                    🎵 Аудио
+                                                </button>
+                                                <button class="attachment-option" onclick="attachFile('gif')">
+                                                    🎬 GIF
+                                                </button>
+                                                <button class="attachment-option" onclick="attachFile('document')">
+                                                    📄 Документ
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- ГОЛОСОВОЕ СООБЩЕНИЕ - ТЕЛЕГРАМ СТИЛЬ -->
+                                        <button class="attachment-btn voice-record-btn" title="Записать голосовое сообщение (удерживайте)">
+                                            🎤
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="message-input-wrapper">
+                                        <textarea class="message-input" id="messageInput" 
+                                                  placeholder="Написать сообщение..."
+                                                  rows="1"></textarea>
+                                        <div class="input-actions">
+                                            <button class="input-action-btn" onclick="showEmojiPicker()" title="Смайлы">
+                                                😊
+                                            </button>
+                                            <button class="input-action-btn" onclick="quickAction('gif')" title="GIF">
+                                                🎬
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Отправить">
+                                        📤
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Вкладка Профиль -->
+                <div class="tab-content" id="profileTab">
+                    <div class="profile-content">
+                        <div class="profile-cover">
+                            <button class="cover-upload-btn" onclick="changeCoverPhoto()">
+                                📷 Изменить обложку
+                            </button>
+                            <div class="profile-avatar-container">
+                                <div class="avatar-wrapper">
+                                    <img id="profileAvatar" class="profile-avatar" src="" alt="Аватар">
+                                    <div class="avatar-edit-overlay" onclick="changeAvatar()">
+                                        📷
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-info">
+                            <h1 id="profileName" class="profile-name">...</h1>
+                            <div class="profile-userid">
+                                <span id="profileUserID">@username</span>
+                                <button onclick="changeUserID()" class="edit-id-btn">
+                                    ✏️ Изменить ID
+                                </button>
+                            </div>
+                            <p id="profileStatusText" class="profile-status">● В сети</p>
+                            <button class="modal-btn edit-profile-btn" onclick="showEditProfileModal()">
+                                ✏️ Редактировать профиль
+                            </button>
+                        </div>
+                        
+                        <!-- О себе -->
+                        <div class="profile-bio" id="profileBio">
+                            <!-- Биография будет здесь -->
+                        </div>
+                        
+                        <!-- Голосовой статус -->
+                        <div class="voice-status-section">
+                            <div class="voice-status-title">
+                                <span>🎤</span>
+                                <span>Голосовой статус</span>
+                            </div>
+                            <p class="voice-status-desc">
+                                Запишите 3 секунды вашей атмосферы. Друзья услышат ваш статус вместо текстового "онлайн".
+                            </p>
+                            <button class="voice-status-button" id="profileVoiceBtn" onclick="recordVoiceStatus()">
+                                <span>🎤</span>
+                                <span id="voiceBtnText">Записать голосовой статус</span>
+                            </button>
+                            <div id="voiceStatusAudio" class="voice-audio-container">
+                                <!-- Аудио статус будет здесь -->
+                            </div>
+                        </div>
+                        
+                        <!-- Стена профиля -->
+                        <div class="wall-section">
+                            <div class="wall-header">
+                                <h2 class="wall-title">Стена</h2>
+                                <button class="new-post-btn" onclick="showNewPost()">
+                                    ✏️ Новый пост
+                                </button>
+                            </div>
+                            
+                            <div class="post-input-container" id="postInputContainer" style="display: none;">
+                                <textarea class="post-textarea" id="postText" placeholder="Что у вас нового?"></textarea>
+                                <div class="post-attachments" id="postAttachments">
+                                    <!-- Прикрепленные к посту файлы -->
+                                </div>
+                                <div class="post-actions-row">
+                                    <button class="attachment-option" onclick="attachPostFile('photo')">
+                                        📷 Фото
+                                    </button>
+                                    <button class="attachment-option" onclick="attachPostFile('video')">
+                                        🎥 Видео
+                                    </button>
+                                    <button class="modal-btn" onclick="createPost()">
+                                        Опубликовать
+                                    </button>
+                                    <button class="cancel-btn" onclick="cancelPost()">
+                                        Отмена
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="wall-posts" id="wallPosts">
+                                <!-- Посты будут здесь -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Вкладка Поиск -->
+                <div class="tab-content" id="searchTab">
+                    <div class="search-content">
+                        <h2>Поиск пользователей</h2>
+                        <div class="search-input-container">
+                            <input type="text" class="search-input" id="userSearchInput" 
+                                   placeholder="Поиск по ID или имени...">
+                        </div>
+                        <div class="search-users-list" id="searchUsersList">
+                            <div style="text-align: center; padding: 40px 20px; color: #999;">
+                                <div style="font-size: 48px; margin-bottom: 10px;">🔍</div>
+                                <h3 style="margin-bottom: 10px; color: #666;">Начните поиск</h3>
+                                <p>Введите ID или имя пользователя</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Вкладка Уведомления -->
+                <div class="tab-content" id="notificationsTab">
+                    <div class="notifications-content">
+                        <h2>Уведомления</h2>
+                        <div class="notifications-list" id="notificationsList">
+                            <div style="text-align: center; padding: 40px 20px; color: #999;">
+                                <div style="font-size: 48px; margin-bottom: 10px;">🔔</div>
+                                <h3 style="margin-bottom: 10px; color: #666;">Нет уведомлений</h3>
+                                <p>Здесь появятся ваши уведомления</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка нового контекста -->
+    <div id="contextModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💬 Новый контекст</h2>
+                <button class="modal-close" onclick="closeModal('contextModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Название контекста:</label>
+                    <input type="text" id="contextName" placeholder="Например: Кино с друзьями" autofocus>
+                </div>
+                <div class="form-group">
+                    <label>ID контекста (уникальный):</label>
+                    <input type="text" id="contextID" placeholder="Например: MXM-FILM" 
+                           style="font-family: monospace; font-weight: 600; color: #667eea;">
+                    <small>Уникальный идентификатор для поиска контекста</small>
+                </div>
+                <div class="form-group">
+                    <label>Описание:</label>
+                    <textarea id="contextDescription" rows="3" placeholder="О чём этот контекст?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Время жизни:</label>
+                    <select id="contextDuration">
+                        <option value="1">1 час</option>
+                        <option value="3">3 часа</option>
+                        <option value="24" selected>24 часа</option>
+                        <option value="72">3 дня</option>
+                        <option value="168">7 дней</option>
+                        <option value="720">30 дней</option>
+                        <option value="Infinity">Бессрочный</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" onclick="closeModal('contextModal')">Отмена</button>
+                <button class="modal-btn" onclick="createContext()">Создать контекст</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка редактирования профиля -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Редактировать профиль</h2>
+                <button class="modal-close" onclick="closeEditProfile()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <input type="text" id="editUsername" placeholder="Ваше имя">
+                </div>
+                <div class="form-group">
+                    <label>Статус:</label>
+                    <input type="text" id="editUserStatus" placeholder="Ваш статус">
+                </div>
+                <div class="form-group">
+                    <label>О себе:</label>
+                    <textarea id="editBio" rows="3" placeholder="Расскажите о себе"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" onclick="closeEditProfile()">Отмена</button>
+                <button class="modal-btn" onclick="updateProfile()">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка изменения ID -->
+    <div id="changeIDModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Изменить ID</h2>
+                <button class="modal-close" onclick="closeChangeID()">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="id-change-info">ID можно изменить только 1 раз в 7 дней</p>
+                <div class="form-group">
+                    <label>Новый ID:</label>
+                    <input type="text" id="newUserID" placeholder="@username">
+                </div>
+                <div id="changeIDTimer" style="display: none;">
+                    <p>Следующее изменение возможно через: <span id="changeIDTime">7 дней</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" onclick="closeChangeID()">Отмена</button>
+                <button class="modal-btn" onclick="updateUserID()">Изменить ID</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка комментариев -->
+    <div id="commentsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💬 Комментарии</h2>
+                <button class="modal-close" onclick="closeModal('commentsModal')">×</button>
+            </div>
+            <div class="modal-body" id="commentsModalBody">
+                <!-- Комментарии загружаются динамически -->
+            </div>
+            <div class="modal-footer">
+                <div class="comment-input">
+                    <input type="text" id="newCommentInput" placeholder="Напишите комментарий..." 
+                           onkeypress="if(event.key === 'Enter') addCommentToPost()">
+                    <button class="modal-btn" onclick="addCommentToPost()">Отправить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    
+    <!-- Подключение JS модулей (ВАЖНО: правильный порядок) -->
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/socket.js"></script>
+    <script src="js/contexts.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/voice-messages.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/comments.js"></script>
+    
+    <script>
+        // ================= ГЛОБАЛЬНЫЕ ФУНКЦИИ ДЛЯ HTML =================
+        
+        function showEmojiPicker() {
+            const emojis = ['😀', '😂', '🥰', '😎', '🤔', '👍', '🎉', '🔥', '⭐', '💯'];
+            alert('Выберите эмодзи: ' + emojis.join(' '));
+        }
+        
+        function quickAction(action) {
+            if (action === 'gif') {
+                const gifUrl = prompt('Введите URL GIF:');
+                if (gifUrl) {
+                    if (typeof attachFile === 'function') {
+                        // Создаем фейковый файл для GIF
+                        const fakeFile = {
+                            type: 'gif',
+                            url: gifUrl,
+                            name: 'GIF'
+                        };
+                        // Нужно добавить логику прикрепления GIF
+                        showNotification('Для GIF нужна специальная интеграция', 'info');
+                    }
+                }
+            }
+        }
+        
+        function showVoiceStatusModal() {
+            if (typeof showNotification === 'function') {
+                showNotification('Нажмите кнопку "Записать голосовой статус" в профиле', 'info');
+            }
+        }
+        
+        function showChatSettings() {
+            if (typeof showNotification === 'function') {
+                showNotification('Настройки чата скоро будут доступны', 'info');
+            }
+        }
+        
+        function verifyCode() {
+            const codeInputs = document.querySelectorAll('.code-input');
+            const code = Array.from(codeInputs).map(input => input.value).join('');
+            
+            if (code.length === 4 && /^\d+$/.test(code)) {
+                if (typeof showNotification === 'function') {
+                    showNotification('Код подтвержден!', 'success');
+                }
+            } else {
+                if (typeof showNotification === 'function') {
+                    showNotification('Введите корректный 4-значный код', 'error');
+                }
+            }
+        }
+        
+        function resendCode() {
+            if (typeof showNotification === 'function') {
+                showNotification('Код отправлен повторно', 'info');
+            }
+        }
+        
+        function moveToNextInput(input, nextIndex) {
+            if (input.value.length === 1) {
+                const inputs = document.querySelectorAll('.code-input');
+                if (nextIndex < inputs.length) {
+                    inputs[nextIndex].focus();
+                }
+            }
+        }
+        
+        // Закрытие всех модалок
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+        
+        // ================= ГОЛОСОВОЙ СТАТУС ПОЛЬЗОВАТЕЛЯ =================
+        
+        function playUserVoiceStatus(userId) {
+            const users = JSON.parse(localStorage.getItem('mxm_users')) || [];
+            const user = users.find(u => u.id === userId);
+            
+            if (!user || !user.voiceStatus || !user.voiceStatus.audioUrl) {
+                if (typeof showNotification === 'function') {
+                    showNotification('У пользователя нет голосового статуса', 'info');
+                }
+                return;
+            }
+            
+            const audioUrl = user.voiceStatus.audioUrl;
+            const audio = new Audio(audioUrl);
+            
+            if (typeof showNotification === 'function') {
+                showNotification('Воспроизводится голосовой статус...', 'info');
+            }
+            
+            audio.onended = () => {
+                if (typeof showNotification === 'function') {
+                    showNotification('Голосовой статус прослушан', 'success');
+                }
+            };
+            
+            audio.onerror = (err) => {
+                console.error('❌ Ошибка воспроизведения статуса:', err);
+                if (typeof showNotification === 'function') {
+                    showNotification('Не удалось воспроизвести статус', 'error');
+                }
+            };
+            
+            audio.play().catch(err => {
+                console.error('❌ Ошибка запуска аудио:', err);
+                if (typeof showNotification === 'function') {
+                    showNotification('Не удалось начать воспроизведение', 'error');
+                }
+            });
+        }
+        
+        // ================= ИНИЦИАЛИЗАЦИЯ ГОЛОСОВОЙ КНОПКИ =================
+        
+        function initializeVoiceButton() {
+            const voiceBtn = document.querySelector('.voice-record-btn');
+            if (voiceBtn && typeof startVoiceRecording === 'function' && typeof stopVoiceRecording === 'function') {
+                // Удаляем старые обработчики если есть
+                voiceBtn.onmousedown = null;
+                voiceBtn.onmouseup = null;
+                voiceBtn.ontouchstart = null;
+                voiceBtn.ontouchend = null;
+                
+                // Добавляем новые обработчики (Telegram стиль)
+                voiceBtn.addEventListener('mousedown', startVoiceRecording);
+                voiceBtn.addEventListener('mouseup', stopVoiceRecording);
+                voiceBtn.addEventListener('mouseleave', stopVoiceRecording);
+                
+                // Для тач-устройств
+                voiceBtn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    startVoiceRecording();
+                });
+                
+                voiceBtn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    stopVoiceRecording();
+                });
+                
+                // Текст подсказки
+                voiceBtn.title = 'Записать голосовое сообщение (удерживайте)';
+                
+                console.log('✅ Кнопка голосового сообщения инициализирована');
+            } else {
+                console.warn('⚠️ Не удалось инициализировать кнопку голосового сообщения');
+            }
+        }
+        
+        // ================= ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ =================
+        
+        window.addEventListener('load', function() {
+            // Устанавливаем фокус на поле телефона
+            setTimeout(() => {
+                const phoneInput = document.getElementById('loginPhone');
+                if (phoneInput) phoneInput.focus();
+            }, 100);
+            
+            // Инициализируем кнопку голосового сообщения
+            setTimeout(initializeVoiceButton, 500);
+            
+            // Проверяем голосовой статус при загрузке
+            setTimeout(() => {
+                if (window.currentUser && typeof checkVoiceStatusOnLoad === 'function') {
+                    checkVoiceStatusOnLoad();
+                }
+                if (typeof checkVoiceStatusExpiry === 'function') {
+                    checkVoiceStatusExpiry();
+                }
+            }, 1000);
+            
+            // Адаптивность для мобильных
+            if (window.innerWidth <= 768) {
+                const chatWindow = document.getElementById('chatWindow');
+                if (chatWindow) {
+                    chatWindow.classList.remove('active');
+                }
+            }
+            
+            // Инициализируем поиск
+            setTimeout(() => {
+                if (typeof initializeSearch === 'function') {
+                    initializeSearch();
+                }
+            }, 1500);
+            
+            console.log('✅ MXM Messenger загружен');
+        });
+        
+        // ================= ОБРАБОТКА КЛАВИАТУРЫ =================
+        
+        document.addEventListener('keydown', function(e) {
+            // ESC закрывает модалки
+            if (e.key === 'Escape') {
+                closeAllModals();
+                const searchModal = document.getElementById('searchResultsModal');
+                if (searchModal && searchModal.style.display === 'flex') {
+                    closeSearchResultsModal();
+                }
+            }
+            
+            // Ctrl+K или Cmd+K открывает поиск
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            }
+        });
+        
+        // ================= ЭКСПОРТ ФУНКЦИЙ В ГЛОБАЛЬНУЮ ОБЛАСТЬ =================
+        
+        window.playUserVoiceStatus = playUserVoiceStatus;
+        window.initializeVoiceButton = initializeVoiceButton;
+        window.closeAllModals = closeAllModals;
+        
+    </script>
+</body>
+</html>
